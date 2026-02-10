@@ -11,9 +11,26 @@ app.use(express.json());
 
 // MongoDB Connection
 // MongoDB Connection
-mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/portfolio')
-.then(() => console.log('MongoDB Connected'))
-.catch(err => console.error('MongoDB Connection Error:', err));
+// MongoDB Connection
+// MongoDB Connection
+console.log('Attempting to connect to MongoDB...');
+console.log('Connection String:', process.env.MONGODB_URI);
+
+mongoose.connect(process.env.MONGODB_URI, {
+  serverSelectionTimeoutMS: 10000
+})
+.then(() => console.log('✅ MongoDB Connected Successfully!'))
+.catch(err => {
+  console.error('❌ MongoDB Connection Error:', err.message);
+  console.error('Full error:', err);
+});
+
+// Log if still connecting after 15 seconds
+setTimeout(() => {
+  if (mongoose.connection.readyState === 0) {
+    console.log('⚠️ Still trying to connect to MongoDB...');
+  }
+}, 15000);
 
 // Routes
 const projectRoutes = require('./routes/projects');
